@@ -1,0 +1,45 @@
+Phase III: Todo AI Chatbot Integration
+
+## 1. Project Overview
+The objective is to upgrade the existing multi-user Todo application into an AI-powered conversational platform. Users will manage their tasks using natural language processed through an MCP (Model Context Protocol) server and OpenAI Agents SDK.
+
+## 2. Technical Stack & Architecture
+* **Frontend:** OpenAI ChatKit UI.
+* **Backend:** Python FastAPI.
+* **AI Framework:** OpenAI Agents SDK (Agent + Runner).
+* **MCP Server:** Official MCP SDK for exposing task operations as tools.
+* **Database:** Neon Serverless PostgreSQL with SQLModel ORM.
+* **Architecture:** Stateless request cycle where conversation history and task states are persisted in the database.
+
+## 3. Database Schema Updates
+The following models must be implemented to support conversational state:
+* **Conversation:** user_id, id, created_at, updated_at.
+* **Message:** user_id, id, conversation_id, role (user/assistant), content, created_at.
+* **Task (Existing):** user_id, id, title, description, completed, created_at, updated_at.
+
+## 4. MCP Tools Specification
+The MCP server must expose the following stateless tools to the agent:
+* `add_task`: Creates a new task (Params: user_id, title, description).
+* `list_tasks`: Retrieves tasks (Params: user_id, status [all/pending/completed]).
+* `complete_task`: Marks a task as finished (Params: user_id, task_id).
+* `delete_task`: Removes a task (Params: user_id, task_id).
+* `update_task`: Modifies title or description (Params: user_id, task_id, title, description).
+
+## 5. Agent Behavior
+* **Task Handling:** Convert natural language into specific tool calls (e.g., "Remind me to..." triggers add_task).
+* **Confirmation:** Always provide a friendly confirmation after successfully executing a tool.
+* **Error Handling:** Gracefully handle "task not found" or permission errors.
+* **Statelessness:** For every request, the agent must fetch the conversation history from the DB, process the new message, and save the response.
+
+## 6. API Endpoint: POST /api/{user_id}/chat
+* **Input:** conversation_id (optional), message (required string).
+* **Process:** 1. Authenticate user via JWT.
+    2. Retrieve history from Message table.
+    3. Initialize Agent with MCP tools.
+    4. Execute tool calls and generate response.
+    5. Save both user message and assistant response to the DB.
+* **Output:** conversation_id, response, tool_calls.
+
+## 7. Security & Deployment
+* **Multi-tenancy:** Every tool must strictly use the user_id to ensure users cannot access or modify tasks belonging to others.
+* **OpenAI Domain Allowlist:** The production frontend URL must be added to the OpenAI security settings to enable ChatKit.

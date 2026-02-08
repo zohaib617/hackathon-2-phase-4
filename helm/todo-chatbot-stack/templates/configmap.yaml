@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+data:
+  # Application configuration
+  LOG_LEVEL: "info"
+  NODE_ENV: "production"
+  # Database configuration
+  DB_HOST: "todo-db-svc"
+  DB_PORT: "5432"
+  DB_NAME: "todo_db"
+  # Service communication
+  BACKEND_SERVICE_URL: "http://todo-backend-svc:5000"
+  FRONTEND_SERVICE_URL: "http://todo-frontend-svc:3000"

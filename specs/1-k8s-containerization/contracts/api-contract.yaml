@@ -1,0 +1,40 @@
+# API Contract: Todo Chatbot in Kubernetes
+
+## Base URL
+- Internal: `http://todo-backend-svc:5000`
+- External: Determined by Ingress configuration
+
+## Authentication
+- All endpoints require JWT token in `Authorization: Bearer <token>` header
+- Token validated against user identity
+- User isolation enforced on all operations
+
+## Endpoints
+
+### Task Management
+```
+GET    /api/{user_id}/tasks           # List all tasks for user
+POST   /api/{user_id}/tasks           # Create new task
+GET    /api/{user_id}/tasks/{id}      # Get specific task
+PUT    /api/{user_id}/tasks/{id}      # Update task
+DELETE /api/{user_id}/tasks/{id}      # Delete task
+PATCH  /api/{user_id}/tasks/{id}/complete  # Toggle completion
+```
+
+### AI Conversational Interface
+```
+POST   /api/{user_id}/chat            # Process natural language task commands
+GET    /api/{user_id}/conversations   # List user conversations
+GET    /api/{user_id}/conversations/{conversation_id}  # Get specific conversation
+POST   /api/{user_id}/conversations   # Create new conversation
+```
+
+## Request/Response Format
+- Requests: JSON with appropriate content-type headers
+- Responses: JSON with standardized error/response formats
+- Error responses follow constitutional standards
+
+## Health Checks
+- Health endpoint: `/health` for liveness and readiness probes
+- Returns 200 OK when service is ready to serve requests
+- Returns 503 when service is not ready
